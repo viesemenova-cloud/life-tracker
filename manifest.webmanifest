@@ -1,0 +1,19 @@
+{
+  "name": "Life Tracker — Личный ритм",
+  "short_name": "Life Tracker",
+  "description": "Личный трекер активности",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#101013",
+  "theme_color": "#101013",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
