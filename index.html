@@ -101,6 +101,61 @@ html,body{width:100%;max-width:100%;overflow-x:hidden;-webkit-text-size-adjust:1
 .sync-status-good{color:#99c7a6}
 .sync-error{color:#f3a6a6;font-size:12px}
 @media(max-width:760px){.sync-header{margin:10px 0 4px}.sync-trigger{padding:9px 12px}.sync-panel{padding:16px 14px}.sync-code{font-size:11px}}
+
+/* Mobile viewport and no-zoom layout fix — all panels fit device CSS width */
+html{width:100%;min-width:0;overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{width:100%;min-width:0;max-width:100%;overflow-x:hidden;margin:0}
+#app{min-width:0;max-width:100%;overflow-x:clip}
+.wrap{min-width:0;max-width:100%;overflow-x:clip}
+.top,.top>*,.monthctrl,.insights,.insights>*,.panel,.calendar-four,.calendar-four>*,.analytics-charts,.analytics-charts>*,.check-panel,.category-list,.category-tile,.donut-block,.donut-legend,.legend-item,.sectionline,.sync-panel{min-width:0}
+.weekstrip{grid-template-columns:repeat(7,minmax(0,1fr))}
+.weekdate,.day{min-width:0;width:100%;padding-left:0;padding-right:0}
+.category-list{grid-template-columns:repeat(4,minmax(0,1fr))}
+.checklist{grid-template-columns:repeat(2,minmax(0,1fr))}
+.insights{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+.analytics-charts{grid-template-columns:repeat(2,minmax(0,1fr))}
+.calendar-four{grid-template-columns:repeat(2,minmax(0,1fr))}
+.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+input[type="text"],input[type="number"],input[type="file"],textarea,select{font-size:16px!important}
+.sync-code{min-width:0;width:100%;max-width:100%;font-size:16px!important;letter-spacing:0}
+@media(max-width:760px){
+ .wrap{width:100%;max-width:100%;padding:calc(12px + env(safe-area-inset-top)) 12px calc(102px + env(safe-area-inset-bottom));}
+ .top{width:100%;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;justify-items:stretch;align-items:start}
+ .top>div:first-child{min-width:0}.top .brand{font-size:22px;line-height:1.15}
+ .monthctrl{width:100%;display:grid;grid-template-columns:36px minmax(0,1fr) 36px;gap:6px;margin:0}
+ .monthtext{min-width:0!important;font-size:13px;white-space:nowrap;text-align:center;align-self:center}
+ .monthctrl .arrow{width:36px;max-width:100%;padding:7px 0}
+ .category-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .checklist{grid-template-columns:minmax(0,1fr)}
+ .insights,.analytics-charts,.calendar-four{grid-template-columns:minmax(0,1fr)}
+ .weekstrip{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;width:100%}
+ .weekdate{min-height:60px;gap:5px;border-radius:10px}
+ .weekdate .wd{font-size:9px}.weekdate .wn{font-size:15px}
+ .category-tile{width:100%;overflow-wrap:anywhere}
+ .panel{width:100%;max-width:100%;padding:15px 13px}
+ .cal-card .calendar{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+ .cal-card .day{min-height:0;aspect-ratio:1;max-width:100%}
+ .donut-block{width:100%;display:grid;grid-template-columns:minmax(0,155px) minmax(0,1fr);gap:12px}
+ .donut-chart{width:100%;max-width:155px}
+ .donut-legend{width:100%;max-width:100%;overflow-wrap:anywhere}
+ .legend-item{font-size:11px}
+ .legend-item span{min-width:0;overflow-wrap:anywhere}
+ .sectionline{align-items:baseline}
+ .app-head h2{font-size:clamp(27px,8vw,34px)}
+ .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .kpi{min-width:0}
+ .kpi .tiny{overflow-wrap:anywhere}
+ .sync-actions button{max-width:100%}
+ .mobilebar{width:100%;grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:360px){
+ .wrap{padding-left:10px;padding-right:10px}
+ .weekstrip{gap:3px}
+ .weekdate{min-height:56px}
+ .panel{padding:13px 11px}
+ .donut-block{grid-template-columns:minmax(0,120px) minmax(0,1fr)}
+ .donut-chart{max-width:120px}
+}
 </style></head><body><div id="app"></div><script>
 'use strict';
 const CATS=[{id:'sport',name:'Спорт',unit:'тренировочных дней',symbol:'✳',items:['Зарядка','Внутренняя мышца живота','ТБС','Дыхание','Ягодицы','Силовая','Функциональная','Осанка / спина','Поясница','Руки']},{id:'english',name:'Английский',unit:'дней занятий',symbol:'◎',items:['Английский по плейлистам','GPT','Watching']},{id:'mind',name:'Состояние',unit:'активных дней',symbol:'◈',items:['Медитации','10-20-30']},{id:'other',name:'Разное',unit:'активных дней',symbol:'◇',items:['Массаж лица','Бассейн','Пиклбол']}];
