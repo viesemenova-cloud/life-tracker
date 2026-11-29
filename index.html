@@ -85,6 +85,22 @@ html,body{width:100%;max-width:100%;overflow-x:hidden;-webkit-text-size-adjust:1
   .analytics-screen .panel h2{font-size:20px}
 }
 @media(max-width:359px){.cal-card .day{min-height:34px}.monthtext{min-width:98px}.weekstrip{gap:2px}}
+
+/* Cloud sync controls */
+.sync-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:13px 0 8px;flex-wrap:wrap}
+.sync-trigger{border:1px solid #584537;background:#27211e;color:#f1ba91;border-radius:12px;padding:10px 14px;font-size:12px;font-weight:650}
+.sync-state{font-size:11px;color:#b8aaa0}
+.sync-panel{border:1px solid #524037;border-radius:18px;background:#1c1a19;padding:19px 18px;margin:10px 0 18px;display:grid;gap:13px}
+.sync-panel h3{font-size:19px;font-weight:700;letter-spacing:-.03em}
+.sync-panel p{color:#b5a9a2;font-size:12px;line-height:1.7}
+.sync-actions{display:flex;gap:9px;flex-wrap:wrap}
+.sync-actions button{border:1px solid #55483f;border-radius:11px;padding:11px 13px;background:#302722;color:#f1c19d;font-size:12px;font-weight:700}
+.sync-actions button.primary{background:#ee9c67;border-color:#ee9c67;color:#20160f}
+.sync-code{display:block;width:100%;background:#111;border:1px solid #55463f;color:#f5d0b2;border-radius:11px;padding:12px;font-size:12px;letter-spacing:.015em}
+.sync-note{font-size:11px;color:#b49c89}
+.sync-status-good{color:#99c7a6}
+.sync-error{color:#f3a6a6;font-size:12px}
+@media(max-width:760px){.sync-header{margin:10px 0 4px}.sync-trigger{padding:9px 12px}.sync-panel{padding:16px 14px}.sync-code{font-size:11px}}
 </style></head><body><div id="app"></div><script>
 'use strict';
 const CATS=[{id:'sport',name:'Спорт',unit:'тренировочных дней',symbol:'✳',items:['Зарядка','Внутренняя мышца живота','ТБС','Дыхание','Ягодицы','Силовая','Функциональная','Осанка / спина','Поясница','Руки']},{id:'english',name:'Английский',unit:'дней занятий',symbol:'◎',items:['Английский по плейлистам','GPT','Watching']},{id:'mind',name:'Состояние',unit:'активных дней',symbol:'◈',items:['Медитации','10-20-30']},{id:'other',name:'Разное',unit:'активных дней',symbol:'◇',items:['Массаж лица','Бассейн','Пиклбол']}];
@@ -108,7 +124,7 @@ function analytics(){return '<section class="panel"><div class="eyebrow">АНА�
 function app(){const cs=state.category==='all'?CATS:CATS.filter(c=>c.id===state.category),content=state.page==='home'?overview()+cs.map(card).join(''):state.page==='track'?cs.map(card).join(''):state.page==='calendar'?'<section class="panel"><div class="eyebrow">АКТИВНОСТЬ ПО ДНЯМ</div><h2>'+months()+'</h2>'+calendar(state.category)+'<p class="tiny">Выбери любой день.</p></section>'+cs.map(card).join(''):analytics();return '<div class="wrap"><header class="top"><div><div class="eyebrow">ПРИВАТНЫЙ ДНЕВНИК РИТМА</div><h1 class="brand">Life Tracker<span class="accent">.</span></h1><p class="sub">Твой прогресс без гонки за сериями</p></div><div class="monthctrl"><button class="arrow" data-month="-1" aria-label="Предыдущий месяц">‹</button><strong class="monthtext">'+months()+'</strong><button class="arrow" data-month="1" aria-label="Следующий месяц">›</button></div></header>'+summary()+'<nav class="nav">'+[['home','Главная'],['track','Отметить'],['calendar','Календарь'],['analysis','Аналитика']].map(([id,n])=>'<button class="pill '+(state.page===id?'active':'')+'" data-page="'+id+'">'+n+'</button>').join('')+'</nav><div class="tabs"><button class="pill '+(state.category==='all'?'active':'')+'" data-category="all">Все</button>'+CATS.map(c=>'<button class="pill '+(state.category===c.id?'active':'')+'" data-category="'+c.id+'">'+c.name+'</button>').join('')+'</div><div class="notice"><strong>Выбрана дата:</strong> '+escape(dateString())+'. Отмечай упражнения галочками. Всё сохраняется автоматически.</div>'+content+'<div class="foot"><button class="action" id="export">Скачать резервную копию</button><label class="action" style="cursor:pointer">Восстановить данные <input id="import" type="file" accept=".json,application/json" hidden></label><button class="action" data-today="1">Сегодня</button></div><p class="privacy">Данные сохраняются только в браузере этого устройства. На другом устройстве отметки появятся после переноса резервной копии. Не очищай данные сайта без резервного копирования.</p></div><nav class="mobilebar">'+[['home','⌂ Главная'],['track','✓ Отметить'],['calendar','▦ Календарь'],['analysis','▥ Аналитика']].map(([id,n])=>'<button class="'+(state.page===id?'active':'')+'" data-page="'+id+'">'+n+'</button>').join('')+'</nav>'}
 function render(){document.getElementById('app').innerHTML=app()}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.month){const d=new Date(state.year,state.month+Number(b.dataset.month),1);state.year=d.getFullYear();state.month=d.getMonth();state.day=iso(d);render()}else if(b.dataset.day){state.day=b.dataset.day;render()}else if(b.dataset.page){state.page=b.dataset.page;render()}else if(b.dataset.category){state.category=b.dataset.category;render()}else if(b.dataset.today){state.day=iso(new Date());state.year=new Date().getFullYear();state.month=new Date().getMonth();render()}else if(b.id==='export'){const blob=new Blob([JSON.stringify({version:1,data:state.data,goals:state.goals},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='life-tracker-backup-'+iso(new Date())+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}});
-document.addEventListener('change',async e=>{const t=e.target;if(t.matches('input[type=checkbox][data-cat]')){const d=t.dataset.date,c=t.dataset.cat,i=Number(t.dataset.item),a=new Set(selections(d,c));t.checked?a.add(i):a.delete(i);state.data[d]??={};state.data[d][c]=[...a].sort((x,y)=>x-y);save();render()}else if(t.dataset.goal){const n=Number(t.value),k=ym()+'|'+t.dataset.goal;if(!Number.isInteger(n)||n<1||n>31)delete state.goals[k];else state.goals[k]=n;save();render()}else if(t.id==='import'&&t.files[0]){try{const obj=JSON.parse(await t.files[0].text());if(!obj||typeof obj.data!=='object'||typeof obj.goals!=='object')throw Error('Неверный формат');if(confirm('Заменить текущие данные данными из резервной копии?')){state.data=obj.data;state.goals=obj.goals;save();render()}}catch(err){alert('Не удалось прочитать файл: '+err.message)}}});
+document.addEventListener('change',async e=>{const t=e.target;if(t.matches('input[type=checkbox][data-cat]')){const d=t.dataset.date,c=t.dataset.cat,i=Number(t.dataset.item),a=new Set(selections(d,c));t.checked?a.add(i):a.delete(i);state.data[d]??={};state.data[d][c]=[...a].sort((x,y)=>x-y);save();queueSyncCell(d,c);render()}else if(t.dataset.goal){const n=Number(t.value),k=ym()+'|'+t.dataset.goal;if(!Number.isInteger(n)||n<1||n>31)delete state.goals[k];else state.goals[k]=n;save();queueSyncGoal(k);render()}else if(t.id==='import'&&t.files[0]){try{const obj=JSON.parse(await t.files[0].text());if(!obj||typeof obj.data!=='object'||typeof obj.goals!=='object')throw Error('Неверный формат');if(confirm('Заменить текущие данные данными из резервной копии?')){state.data=obj.data;state.goals=obj.goals;save();queueSyncSnapshot();render()}}catch(err){alert('Не удалось прочитать файл: '+err.message)}}});
 
 /* V2 screen structure, preserves existing tracking/storage and statistics */
 const NAV_V2=[['home','Главная','⌂'],['calendar','Календарь','▦'],['analysis','Аналитика','◔']];
@@ -128,7 +144,121 @@ function donutV3(){const nums=CATS.map(c=>count(c.id));const total=nums.reduce((
 function weekdayV3(){let vals=[0,0,0,0,0,0,0];entries().forEach(([date])=>{if(CATS.some(c=>selections(date,c.id).length)){let d=new Date(date+'T12:00:00');vals[(d.getDay()+6)%7]++}});const max=Math.max(1,...vals);return '<div class="weekday-bars">'+['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map((x,i)=>'<div class="weekday-col"><div class="weekday-bar-bg"><i style="height:'+(vals[i]/max*100)+'%"></i></div><span>'+x+'</span><b>'+vals[i]+'</b></div>').join('')+'</div>';}
 function analysisV2(){return '<div class="analytics-screen">'+headV2('ДЕТАЛЬНЫЙ ОБЗОР','Аналитика','По направлениям, упражнениям и дням недели')+'<div class="kpis">'+CATS.map(c=>'<div class="kpi"><div class="tiny">'+c.name+'</div><div class="knum">'+count(c.id)+'</div><div class="tiny">активных дней</div></div>').join('')+'</div><div class="analytics-charts"><section class="panel"><div class="eyebrow">БАЛАНС МЕСЯЦА</div><h2>Категории</h2>'+donutV3()+'</section><section class="panel"><div class="eyebrow">ЧАСТОТА ЗАНЯТИЙ</div><h2>Дни недели</h2>'+weekdayV3()+'</section></div>'+analytics()+'</div>';}
 
-function app(){return '<div class="wrap">'+topV2()+navV2()+(state.page==='home'?homeV2():state.page==='calendar'?calendarV2():analysisV2())+'<div class="app-bottom foot"><button class="action" id="export">↓ Скачать копию</button><label class="action" style="cursor:pointer">↑ Восстановить<input id="import" type="file" accept=".json,application/json" hidden></label></div><p class="privacy">Без регистрации. Отметки сохраняются на этом устройстве. Для другого устройства перенеси резервную копию.</p></div>'+bottomV2();}
+function app(){return '<div class="wrap">'+topV2()+cloudMarkup()+navV2()+(state.page==='home'?homeV2():state.page==='calendar'?calendarV2():analysisV2())+'<div class="app-bottom foot"><button class="action" id="export">↓ Скачать копию</button><label class="action" style="cursor:pointer">↑ Восстановить<input id="import" type="file" accept=".json,application/json" hidden></label></div><p class="privacy">Без регистрации. Отметки сохраняются на этом устройстве. При подключённом облаке изменения автоматически появятся на обоих устройствах. Храни личный код в безопасном месте.</p></div>'+bottomV2();}
+
+
+/* Secure capability-code cloud sync. Local data remains the offline source of truth. */
+const CLOUD_API='https://xlvxjekatogxvtcmgqnh.supabase.co/functions/v1/life-tracker-sync';
+const CLOUD_KEY='life-tracker-sync-code-v1',CLOUD_PENDING='life-tracker-sync-pending-v1';
+const cloud={token:localStorage.getItem(CLOUD_KEY)||'',revision:0,pending:[],busy:false,panel:false,online:false,error:'',lastPull:0};
+try{cloud.pending=JSON.parse(localStorage.getItem(CLOUD_PENDING)||'[]');if(!Array.isArray(cloud.pending))cloud.pending=[]}catch(e){cloud.pending=[]}
+function cloudSavePending(){localStorage.setItem(CLOUD_PENDING,JSON.stringify(cloud.pending))}
+function cloudMessage(){return cloud.token?(cloud.error?'Нет связи с облаком':cloud.pending.length?'Ожидает синхронизации':cloud.online?'Синхронизировано':'Подключение…'):'Локальные данные'}
+function cloudMarkup(){
+ let head='<div class="sync-header"><button type="button" class="sync-trigger" id="sync-toggle">☁ '+(cloud.token?'Мои устройства':'Подключить устройства')+'</button><span class="sync-state '+(cloud.online&&!cloud.error?'sync-status-good':'')+'">'+cloudMessage()+'</span></div>';
+ if(!cloud.panel)return head;
+ let body=cloud.token
+   ?'<h3>Общие отметки на всех устройствах</h3><p>Открой этот же сайт на iPhone или MacBook, выбери «Подключить устройства» и вставь личный код. Вся история будет общей.</p><input class="sync-code" type="text" readonly value="'+cloud.token+'" id="sync-current"><div class="sync-actions"><button class="primary" id="sync-copy">Скопировать код</button><button id="sync-refresh">Обновить сейчас</button><button id="sync-disconnect">Отключить это устройство</button></div><p class="sync-note">Код даёт полный доступ к твоим записям. Не публикуй и не отправляй его посторонним.</p>'
+   :'<h3>Синхронизация между устройствами</h3><p>Без почты и пароля. Создай личный код на устройстве с твоими отметками, затем вставь его на втором устройстве.</p><div class="sync-actions"><button class="primary" id="sync-create">Создать личный код</button></div><p class="sync-note">Уже есть код с другого устройства?</p><input class="sync-code" id="sync-enter" type="text" placeholder="Вставь личный код" autocomplete="off" spellcheck="false"><div class="sync-actions"><button id="sync-join">Подключить устройство</button></div>';
+ return head+'<section class="sync-panel">'+body+(cloud.error?'<div class="sync-error">'+escape(cloud.error)+'</div>':'')+'</section>';
+}
+function cloudToken(){
+ const bytes=new Uint8Array(32);crypto.getRandomValues(bytes);
+ let binary='';bytes.forEach(b=>binary+=String.fromCharCode(b));
+ return btoa(binary).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+async function cloudRequest(action,extra={},token=cloud.token){
+ const response=await fetch(CLOUD_API,{method:'POST',mode:'cors',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,token,...extra})});
+ let data;try{data=await response.json()}catch(e){throw Error('Облако недоступно')}
+ if(!response.ok)throw Error(data.error==='code_not_found'?'Неверный код — записи не найдены':data.error==='conflict'?'conflict':data.error==='payload_too_large'?'Слишком много данных':data.error||'Ошибка облака');
+ return data;
+}
+function cloudData(){return {data:state.data,goals:state.goals}}
+function applyOp(payload,op){
+ payload.data??={};payload.goals??={};
+ if(op.type==='cell'){payload.data[op.day]??={};payload.data[op.day][op.cat]=op.value}
+ if(op.type==='goal'){if(op.value===null)delete payload.goals[op.key];else payload.goals[op.key]=op.value}
+ if(op.type==='snapshot'){payload.data=op.value.data;payload.goals=op.value.goals}
+ return payload;
+}
+function saveCloudLocal(payload){
+ state.data=payload.data||{};state.goals=payload.goals||{};
+ save();
+}
+function queueCloud(op){
+ if(!cloud.token)return;
+ cloud.pending.push(op);cloudSavePending();cloud.error='';
+ void cloudSync();
+}
+function queueSyncCell(day,cat){queueCloud({type:'cell',day,cat,value:[...selections(day,cat)]})}
+function queueSyncGoal(key){queueCloud({type:'goal',key,value:state.goals[key]??null})}
+function queueSyncSnapshot(){queueCloud({type:'snapshot',value:structuredClone(cloudData())})}
+async function cloudSync(){
+ if(!cloud.token||cloud.busy||!navigator.onLine)return;
+ cloud.busy=true;
+ try{
+   for(let tries=0;tries<6;tries++){
+     const fetched=await cloudRequest('get');
+     cloud.revision=fetched.revision;
+     if(cloud.pending.length){
+       const slice=cloud.pending.slice();
+       const snapshot=structuredClone(fetched.data);
+       slice.forEach(op=>applyOp(snapshot,op));
+       let saved;
+       try{saved=await cloudRequest('save',{revision:fetched.revision,data:snapshot})}
+       catch(err){if(err.message==='conflict')continue;throw err}
+       cloud.revision=saved.revision;
+       cloud.pending.splice(0,slice.length);cloudSavePending();
+       // Apply new local edits (if any) made while request was in flight.
+       const local=structuredClone(snapshot);cloud.pending.forEach(op=>applyOp(local,op));
+       saveCloudLocal(local);
+     }else{
+       const localString=JSON.stringify(cloudData()),remoteString=JSON.stringify(fetched.data);
+       if(localString!==remoteString){saveCloudLocal(fetched.data);render()}
+     }
+     cloud.online=true;cloud.error='';cloud.lastPull=Date.now();break;
+   }
+ }catch(err){cloud.online=false;cloud.error=err.message||'Ошибка синхронизации'}
+ finally{cloud.busy=false;const status=document.querySelector('.sync-state');if(status)status.textContent=cloudMessage();if(cloud.pending.length&&!cloud.error)setTimeout(cloudSync,250)}
+}
+async function cloudCreate(){
+ if(cloud.busy)return;
+ cloud.busy=true;cloud.error='';
+ try{
+   const token=cloudToken();await cloudRequest('create',{data:cloudData()},token);
+   cloud.token=token;cloud.revision=1;cloud.online=true;cloud.pending=[];cloudSavePending();
+   localStorage.setItem(CLOUD_KEY,token);
+ }catch(err){cloud.error=err.message||'Не удалось создать код'}
+ finally{cloud.busy=false;cloud.panel=true;render()}
+}
+async function cloudJoin(code){
+ const token=code.trim();
+ if(!/^[a-zA-Z0-9_-]{43}$/.test(token)){cloud.error='Проверь код целиком';render();return}
+ cloud.busy=true;cloud.error='';
+ try{
+   const response=await cloudRequest('get',{},token);
+   const hasLocal=Object.keys(state.data).some(day=>Object.values(state.data[day]||{}).some(v=>Array.isArray(v)&&v.length))||Object.keys(state.goals).length>0;
+   if(hasLocal&&!confirm('На этом устройстве есть свои отметки. Заменить их облачными? Перед заменой можно скачать резервную копию.'))return;
+   cloud.token=token;cloud.revision=response.revision;cloud.online=true;cloud.pending=[];cloudSavePending();localStorage.setItem(CLOUD_KEY,token);
+   saveCloudLocal(response.data);
+ }catch(err){cloud.error=err.message||'Не удалось подключиться'}
+ finally{cloud.busy=false;cloud.panel=true;render()}
+}
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.id==='sync-toggle'){cloud.panel=!cloud.panel;render()}
+ else if(b.id==='sync-create')await cloudCreate();
+ else if(b.id==='sync-join')await cloudJoin(document.getElementById('sync-enter')?.value||'');
+ else if(b.id==='sync-copy'){try{await navigator.clipboard.writeText(cloud.token);b.textContent='Скопировано ✓'}catch(_){document.getElementById('sync-current')?.select()}}
+ else if(b.id==='sync-refresh'){await cloudSync();render()}
+ else if(b.id==='sync-disconnect'){
+   if(confirm('Отключить синхронизацию на этом устройстве? Локальные отметки сохранятся.')){cloud.token='';cloud.online=false;cloud.pending=[];cloud.error='';cloudSavePending();localStorage.removeItem(CLOUD_KEY);render()}
+ }
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)void cloudSync()});
+window.addEventListener('online',()=>void cloudSync());
+setInterval(()=>{if(!document.hidden)void cloudSync()},12000);
 
 render();
+if(cloud.token)void cloudSync();
 </script></body></html>
