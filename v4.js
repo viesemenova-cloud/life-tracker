@@ -1,7 +1,16 @@
 
 'use strict';
 /* Life Tracker v4: works with the existing localStorage schema and cloud sync */
-const LT = {cat: 'sport', dialog:null};
+/* Split sports into strength and pilates. Preserve legacy sport data as historical archive. */
+const oldSport=CATS.find(c=>c.id==='sport');
+if(oldSport)oldSport.name='Спорт · архив';
+const NEW_SPORT_ITEMS=['Ноги, ягодицы','Руки, спина','Всё тело (ТБС)'];
+if(!CATS.some(c=>c.id==='sport_strength'))CATS.splice(1,0,
+ {id:'sport_strength',name:'Спорт / Силовая',unit:'тренировочных дней',symbol:'◆',items:[...NEW_SPORT_ITEMS]},
+ {id:'sport_pilates',name:'Спорт / Пилатес',unit:'тренировочных дней',symbol:'◈',items:[...NEW_SPORT_ITEMS]});
+const LT_VISIBLE_CATS=()=>CATS.filter(c=>c.id!=='sport');
+const LT_ANALYTIC_CATS=()=>CATS.filter(c=>c.id!=='sport'||Object.entries(state.data).some(([d,x])=>Array.isArray(x?.sport)&&x.sport.length>0));
+const LT = {cat: 'sport_strength', dialog:null};
 const LT_CATALOG='__lt_catalog',LT_PLANS='__lt_schedules';
 const LT_WEEK=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
 const LT_ESC=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -24,7 +33,7 @@ function ltCommitCatalog(next){
 function ltCommitPlans(next){
  state.goals[LT_PLANS]=next;save();queueSyncGoal(LT_PLANS);render();
 }
-function ltSelectedCategory(){return CATS.find(c=>c.id===LT.cat)||CATS[0]}
+function ltSelectedCategory(){return LT_VISIBLE_CATS().find(c=>c.id===LT.cat)||LT_VISIBLE_CATS()[0]}
 function ltDate(d){return new Date(d+'T12:00:00')}
 function ltOffset(d,n){const a=ltDate(d);a.setDate(a.getDate()+n);return iso(a)}
 function ltWeekStart(d){const a=ltDate(d);a.setDate(a.getDate()-(a.getDay()+6)%7);return iso(a)}
@@ -61,7 +70,7 @@ function ltMonthControls(){
 }
 function ltCategoryPills(){
  const catalog=ltCatalog();
- return '<div class="lt-pills">'+CATS.map(c=>{
+ return '<div class="lt-pills">'+LT_VISIBLE_CATS().map(c=>{
   const active=catalog[c.id].filter(a=>a.active).length,checked=selections(state.day,c.id).length;
   return '<button type="button" class="lt-pill '+(LT.cat===c.id?'sel':'')+'" data-lt-cat="'+c.id+'"><b>'+c.symbol+' '+c.name+'</b><span>'+checked+' из '+active+' сегодня</span></button>';
  }).join('')+'</div>';
@@ -103,12 +112,12 @@ function ltAnalytics(){
  const keys=ltCatalog();
  const activeDates=entries().filter(([d])=>ltActive(d));
  const totalDays=activeDates.length;
- const countAll=CATS.reduce((sum,c)=>sum+count(c.id),0);
- const checked=entries().reduce((n,[d])=>n+CATS.reduce((m,c)=>m+selections(d,c.id).length,0),0);
+ const countAll=LT_ANALYTIC_CATS().reduce((sum,c)=>sum+count(c.id),0);
+ const checked=entries().reduce((n,[d])=>n+LT_ANALYTIC_CATS().reduce((m,c)=>m+selections(d,c.id).length,0),0);
  const dates=Array(7).fill(0);
  activeDates.forEach(([d])=>dates[ltWeekday(d)]++);
  const maxWeek=Math.max(1,...dates);
- const categoryDetails=CATS.map(c=>{
+ const categoryDetails=LT_ANALYTIC_CATS().map(c=>{
    const catItems=keys[c.id];
    let list=catItems.map((item,i)=>({name:item.name,n:countItem(c.id,i),active:item.active})).filter(x=>x.active||x.n);
    const maximum=Math.max(1,...list.map(x=>x.n));
@@ -132,7 +141,7 @@ function ltModal(){
    const cat=LT.dialog.cat||LT.cat;
    const entry=edit?ltCatalog()[cat]?.[LT.dialog.item]:null;
    body='<h3>'+(edit?'Редактировать активность':'Новая активность')+'</h3><form id="lt-activity-form">'+
-     '<label class="lt-field"><span>Направление</span><select id="lt-activity-cat" '+(edit?'disabled':'')+'>'+CATS.map(c=>'<option value="'+c.id+'" '+(cat===c.id?'selected':'')+'>'+c.name+'</option>').join('')+'</select></label>'+
+     '<label class="lt-field"><span>Направление</span><select id="lt-activity-cat" '+(edit?'disabled':'')+'>'+LT_VISIBLE_CATS().map(c=>'<option value="'+c.id+'" '+(cat===c.id?'selected':'')+'>'+c.name+'</option>').join('')+'</select></label>'+
      '<label class="lt-field"><span>Название активности</span><input id="lt-activity-name" maxlength="70" required value="'+LT_ESC(entry?.name||'')+'" placeholder="Например, растяжка"></label>'+
      '<div class="lt-actions"><button type="submit" class="lt-primary">Сохранить</button><button type="button" class="lt-secondary" id="lt-modal-close">Отмена</button>'+
      (edit?'<button type="button" class="lt-secondary" id="lt-delete-activity">Удалить</button>':'')+'</div></form>';
@@ -208,7 +217,7 @@ document.addEventListener('submit',function(e){
    e.preventDefault();
    const name=document.getElementById('lt-activity-name')?.value.trim();
    const cat=document.getElementById('lt-activity-cat')?.value||LT.dialog?.cat;
-   if(!name||name.length>70||!CATS.some(c=>c.id===cat))return;
+   if(!name||name.length>70||!LT_VISIBLE_CATS().some(c=>c.id===cat))return;
    const next=ltCatalog();
    const i=LT.dialog?.item;
    if(Number.isInteger(i)&&LT.dialog?.cat===cat&&next[cat][i])next[cat][i].name=name;
