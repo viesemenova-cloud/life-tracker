@@ -156,7 +156,7 @@ input[type="text"],input[type="number"],input[type="file"],textarea,select{font-
  .donut-block{grid-template-columns:minmax(0,120px) minmax(0,1fr)}
  .donut-chart{max-width:120px}
 }
-</style><link rel="stylesheet" href="v4.css?v=4.1"></head><body><div id="app"></div><script>
+</style><link rel="stylesheet" href="v4.css?v=4.2"></head><body><div id="app"></div><script>
 'use strict';
 const CATS=[{id:'sport',name:'Спорт',unit:'тренировочных дней',symbol:'✳',items:['Зарядка','Внутренняя мышца живота','ТБС','Дыхание','Ягодицы','Силовая','Функциональная','Осанка / спина','Поясница','Руки']},{id:'english',name:'Английский',unit:'дней занятий',symbol:'◎',items:['Английский по плейлистам','GPT','Watching']},{id:'mind',name:'Состояние',unit:'активных дней',symbol:'◈',items:['Медитации','10-20-30']},{id:'other',name:'Разное',unit:'активных дней',symbol:'◇',items:['Массаж лица','Бассейн','Пиклбол']}];
 const pad=n=>String(n).padStart(2,'0'),iso=d=>[d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join('-');
@@ -316,4 +316,4 @@ setInterval(()=>{if(!document.hidden)void cloudSync()},12000);
 
 render();
 if(cloud.token)void cloudSync();
-</script><script defer src="v4.js?v=4.1"></script></body></html>
+</script><script defer src="v4.js?v=4.2"></script></body></html>
